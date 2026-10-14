@@ -14,6 +14,7 @@ import (
 // @Accept       json
 // @Produce      json
 // @Success      200  {object}  map[string]string
+// @Failure      503  {object}  map[string]string
 // @Router       /health [get]
 func (h Handler) HealthCheck(c *gin.Context) {
 	db, err := h.DB.DB()

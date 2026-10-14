@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"net/http"
 	"os"
 	"taskpulse/internal/models"
@@ -90,9 +91,18 @@ func (h Handler) LoginUser(c *gin.Context) {
 	}
 
 	var user models.User
-	if result := h.DB.Where("email = ?", input.Email).First(&user); result.Error != nil {
-		h.Logger.Warn("login with invalid email or password", zap.String("email", input.Email))
-		ErrorResponse(c, http.StatusUnauthorized, "invalid email or password")
+	result := h.DB.Where("email = ?", input.Email).First(&user)
+	if result.Error != nil {
+		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+			h.Logger.Warn(
+				"login with invalid email or password",
+				zap.String("email", input.Email),
+			)
+			ErrorResponse(c, http.StatusUnauthorized, "invalid email or password")
+		} else {
+			h.Logger.Error("failed to find user during login", zap.Error(result.Error))
+			ErrorResponse(c, http.StatusInternalServerError, "internal server error")
+		}
 		return
 	}
 
@@ -158,6 +168,7 @@ func (h Handler) GetMe(c *gin.Context) {
 // @Accept       json
 // @Produce      json
 // @Success      200      {array}   models.User
+// @Failure 	 500      {object}  map[string]string
 // @Router       /api/v1/users [get]
 func (h Handler) GetUsers(c *gin.Context) {
 	var users []models.User

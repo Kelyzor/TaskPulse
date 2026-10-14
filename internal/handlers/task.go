@@ -38,12 +38,14 @@ type UpdateTaskInput struct {
 // @Param        status query     string false  "Filter by status"
 // @Success      200    {array}   models.Task
 // @Failure      401    {object}  map[string]string
+// @Failure      500    {object}  map[string]string
 // @Router       /api/v1/tasks [get]
 func (h Handler) GetTasks(c *gin.Context) {
 	user, err := h.GetFromUserContext(c)
 
 	if err != nil {
 		h.Logger.Error("failed to get user", zap.Error(err))
+		ErrorResponse(c, http.StatusUnauthorized, err.Error())
 		return
 	}
 
@@ -64,6 +66,7 @@ func (h Handler) GetTasks(c *gin.Context) {
 
 	var tasks []models.Task
 	if result := query.
+		Order("id ASC").
 		Offset(offset).
 		Limit(limitInt).
 		Find(&tasks); result.Error != nil {
@@ -86,12 +89,14 @@ func (h Handler) GetTasks(c *gin.Context) {
 // @Success      201      {object}  models.Task
 // @Failure      400      {object}  map[string]string
 // @Failure      401      {object}  map[string]string
+// @Failure      500      {object}  map[string]string
 // @Router       /api/v1/tasks [post]
 func (h Handler) CreateTask(c *gin.Context) {
 	user, err := h.GetFromUserContext(c)
 
 	if err != nil {
 		h.Logger.Error("failed to get user", zap.Error(err))
+		ErrorResponse(c, http.StatusUnauthorized, err.Error())
 		return
 	}
 
@@ -131,6 +136,7 @@ func (h Handler) CreateTask(c *gin.Context) {
 // @Param        id   path      int  true  "Task ID"
 // @Success      200  {object}  models.Task
 // @Failure      401  {object}  map[string]string
+// @Failure      403  {object}  map[string]string
 // @Failure      404  {object}  map[string]string
 // @Router       /api/v1/tasks/{id} [get]
 func (h Handler) GetTask(c *gin.Context) {
@@ -138,6 +144,7 @@ func (h Handler) GetTask(c *gin.Context) {
 
 	if err != nil {
 		h.Logger.Error("failed to get user", zap.Error(err))
+		ErrorResponse(c, http.StatusUnauthorized, err.Error())
 		return
 	}
 
@@ -172,13 +179,16 @@ func (h Handler) GetTask(c *gin.Context) {
 // @Success      200      {object}  models.Task
 // @Failure      400      {object}  map[string]string
 // @Failure      401      {object}  map[string]string
+// @Failure      403      {object}  map[string]string
 // @Failure      404      {object}  map[string]string
+// @Failure      500      {object}  map[string]string
 // @Router       /api/v1/tasks/{id} [put]
 func (h Handler) UpdateTask(c *gin.Context) {
 	user, err := h.GetFromUserContext(c)
 
 	if err != nil {
 		h.Logger.Error("failed to get user", zap.Error(err))
+		ErrorResponse(c, http.StatusUnauthorized, err.Error())
 		return
 	}
 
@@ -231,13 +241,16 @@ func (h Handler) UpdateTask(c *gin.Context) {
 // @Param        id   path      int  true  "Task ID"
 // @Success      200  {object}  map[string]string
 // @Failure      401  {object}  map[string]string
+// @Failure      403  {object}  map[string]string
 // @Failure      404  {object}  map[string]string
+// @Failure      500  {object}  map[string]string
 // @Router       /api/v1/tasks/{id} [delete]
 func (h Handler) DeleteTask(c *gin.Context) {
 	user, err := h.GetFromUserContext(c)
 
 	if err != nil {
 		h.Logger.Error("failed to get user", zap.Error(err))
+		ErrorResponse(c, http.StatusUnauthorized, err.Error())
 		return
 	}
 
