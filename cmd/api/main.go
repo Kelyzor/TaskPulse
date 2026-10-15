@@ -46,6 +46,10 @@ func InitDB() *gorm.DB {
 func main() {
 	_ = godotenv.Load()
 
+	if len(os.Getenv("JWT_SECRET")) < 64 {
+		log.Fatal("JWT_SECRET must be at least 64 characters; generate one with: openssl rand -hex 32")
+	}
+
 	log := logger.InitLogger()
 	defer log.Sync()
 
