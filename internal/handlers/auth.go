@@ -162,55 +162,6 @@ func (h Handler) GetMe(c *gin.Context) {
 	SuccessResponse(c, http.StatusOK, user)
 }
 
-// GetUsers godoc
-// @Summary      Get all users
-// @Tags         users
-// @Accept       json
-// @Produce      json
-// @Success      200      {array}   models.User
-// @Failure 	 500      {object}  map[string]string
-// @Router       /api/v1/users [get]
-func (h Handler) GetUsers(c *gin.Context) {
-	var users []models.User
-	if result := h.DB.Find(&users); result.Error != nil {
-		h.Logger.Error("failed to find users", zap.Error(result.Error))
-		ErrorResponse(c, http.StatusInternalServerError, result.Error.Error())
-		return
-	}
-	h.Logger.Info("users list fetched", zap.Int("count", len(users)))
-	SuccessResponse(c, http.StatusOK, users)
-}
-
-// DeleteUser godoc
-// @Summary      Delete user
-// @Tags         users
-// @Accept       json
-// @Produce      json
-// @Param        id   path      string  true  "User ID"
-// @Success      200      {object}  map[string]string
-// @Failure      404      {object}  map[string]string
-// @Failure      500      {object}  map[string]string "Internal server error"
-// @Router       /api/v1/users/{id} [delete]
-func (h Handler) DeleteUser(c *gin.Context) {
-	id := c.Param("id")
-
-	result := h.DB.Delete(&models.User{}, id)
-	if result.Error != nil {
-		h.Logger.Error("failed to delete user", zap.Error(result.Error))
-		ErrorResponse(c, http.StatusInternalServerError, result.Error.Error())
-		return
-	}
-
-	if result.RowsAffected == 0 {
-		h.Logger.Error("user not found", zap.Error(result.Error))
-		ErrorResponse(c, http.StatusNotFound, "user not found")
-		return
-	}
-
-	h.Logger.Info("user deleted successfully", zap.String("user_id", id))
-	SuccessResponse(c, http.StatusOK, gin.H{"message": "user deleted"})
-}
-
 func HashPassword(password string) (string, error) {
 	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	return string(bytes), err

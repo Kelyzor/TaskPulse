@@ -64,7 +64,6 @@ JWT_SECRET=your-secret-key
 ### Users
 
 - `GET /api/v1/users/me` — Get current user (requires auth)
-- `GET /api/v1/users` — Get all users
 
 ### Tasks
 

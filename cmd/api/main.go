@@ -71,7 +71,6 @@ func main() {
 		}
 		users := api.Group("/users")
 		{
-			users.GET("/", h.GetUsers)
 			users.GET("/me", middleware.AuthMiddleware(), h.GetMe)
 		}
 		tasks := api.Group("/tasks")
@@ -82,7 +81,6 @@ func main() {
 			tasks.PUT("/:id", middleware.AuthMiddleware(), h.UpdateTask)
 			tasks.DELETE("/:id", middleware.AuthMiddleware(), h.DeleteTask)
 		}
-		api.DELETE("/deleteUser/:id", h.DeleteUser)
 	}
 
 	server := &http.Server{

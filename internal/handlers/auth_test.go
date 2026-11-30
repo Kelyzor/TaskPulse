@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"testing"
 
 	"taskpulse/internal/middleware"
@@ -214,66 +213,4 @@ func TestGetMe_Success(t *testing.T) {
 	router.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
-}
-
-func TestGetUsers_Success(t *testing.T) {
-	handler, db := setupTestHandler(t)
-
-	createTestUser(t, db, 1)
-
-	router := gin.Default()
-	router.GET("/", handler.GetUsers)
-
-	req := httptest.NewRequest("GET", "/", nil)
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
-
-	assert.Equal(t, http.StatusOK, w.Code)
-}
-
-func TestGetUsers_InternalServerError(t *testing.T) {
-	handler, db := setupTestHandler(t)
-
-	createTestUser(t, db, 1)
-
-	router := gin.Default()
-	router.GET("/", handler.GetUsers)
-
-	require.NoError(t, db.Migrator().DropTable(&models.User{}))
-	req := httptest.NewRequest("GET", "/", nil)
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
-
-	assert.Equal(t, http.StatusInternalServerError, w.Code)
-}
-
-func TestDeleteUser_Success(t *testing.T) {
-	handler, db := setupTestHandler(t)
-
-	user := createTestUser(t, db, 1)
-
-	router := gin.Default()
-	router.DELETE("/deleteUser/:id", handler.DeleteUser)
-
-	req := httptest.NewRequest("DELETE", "/deleteUser/"+strconv.Itoa(int(user.ID)), nil)
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
-
-	assert.Equal(t, http.StatusOK, w.Code)
-}
-
-func TestDeleteUser_InternalServerError(t *testing.T) {
-	handler, db := setupTestHandler(t)
-
-	user := createTestUser(t, db, 1)
-
-	router := gin.Default()
-	router.DELETE("/deleteUser/:id", handler.DeleteUser)
-
-	require.NoError(t, db.Migrator().DropTable(&models.User{}))
-	req := httptest.NewRequest("DELETE", "/deleteUser/"+strconv.Itoa(int(user.ID)), nil)
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
-
-	assert.Equal(t, http.StatusInternalServerError, w.Code)
 }
