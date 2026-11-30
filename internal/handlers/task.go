@@ -13,6 +13,7 @@ import (
 
 type CreateTaskInput struct {
 	Title       string     `json:"title" binding:"required,min=1,max=255"`
+	ClientID    *uint      `json:"client_id"`
 	Description string     `json:"description" binding:"max=1000"`
 	Status      string     `json:"status" binding:"omitempty,oneof=pending in_progress done"`
 	Priority    string     `json:"priority" binding:"omitempty,oneof=low medium high"`
@@ -21,6 +22,7 @@ type CreateTaskInput struct {
 
 type UpdateTaskInput struct {
 	Title       string     `json:"title" binding:"required,min=1,max=255"`
+	ClientID    *uint      `json:"client_id"`
 	Description string     `json:"description" binding:"max=1000"`
 	Status      string     `json:"status" binding:"omitempty,oneof=pending in_progress done"`
 	Priority    string     `json:"priority" binding:"omitempty,oneof=low medium high"`
@@ -110,11 +112,20 @@ func (h Handler) CreateTask(c *gin.Context) {
 
 	task := models.Task{
 		UserID:      user.ID,
+		ClientID:    taskInput.ClientID,
 		Title:       taskInput.Title,
 		Description: taskInput.Description,
 		Status:      taskInput.Status,
 		Priority:    taskInput.Priority,
 		DueDate:     taskInput.DueDate,
+	}
+
+	if taskInput.ClientID != nil {
+		var client models.Client
+		if result := h.DB.Where("id = ? AND user_id = ?", *taskInput.ClientID, user.ID).First(&client); result.Error != nil {
+			ErrorResponse(c, http.StatusNotFound, "client not found")
+			return
+		}
 	}
 
 	if result := h.DB.Create(&task); result.Error != nil {
@@ -216,16 +227,34 @@ func (h Handler) UpdateTask(c *gin.Context) {
 		return
 	}
 
-	if result := h.DB.Model(&task).Updates(models.Task{
+	if updateInput.ClientID != nil {
+		var client models.Client
+		if result := h.DB.Where("id = ? AND user_id = ?", *updateInput.ClientID, user.ID).First(&client); result.Error != nil {
+			ErrorResponse(c, http.StatusNotFound, "client not found")
+			return
+		}
+	}
+
+	updates := models.Task{
 		Title:       updateInput.Title,
 		Description: updateInput.Description,
 		Status:      updateInput.Status,
 		Priority:    updateInput.Priority,
 		DueDate:     updateInput.DueDate,
-	}).Scan(&task); result.Error != nil {
+	}
+	if result := h.DB.Model(&task).Updates(updates).Scan(&task); result.Error != nil {
 		h.Logger.Error("failed to update task", zap.Error(result.Error))
 		ErrorResponse(c, http.StatusInternalServerError, result.Error.Error())
 		return
+	}
+
+	if updateInput.ClientID != nil {
+		if result := h.DB.Model(&task).Update("client_id", *updateInput.ClientID); result.Error != nil {
+			h.Logger.Error("failed to update task client", zap.Error(result.Error))
+			ErrorResponse(c, http.StatusInternalServerError, result.Error.Error())
+			return
+		}
+		task.ClientID = updateInput.ClientID
 	}
 
 	h.Logger.Info("task successfully updated", zap.String("email", user.Email))

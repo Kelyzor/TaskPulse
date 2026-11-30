@@ -65,6 +65,14 @@ JWT_SECRET=your-secret-key
 
 - `GET /api/v1/users/me` — Get current user (requires auth)
 
+### Clients
+
+- `GET /api/v1/clients` — Get user's clients
+- `POST /api/v1/clients` — Create client
+- `GET /api/v1/clients/:id` — Get client
+- `PUT /api/v1/clients/:id` — Rename client
+- `DELETE /api/v1/clients/:id` — Delete client and unlink tasks
+
 ### Tasks
 
 - `GET /api/v1/tasks` — Get user's tasks (pagination + filtering)

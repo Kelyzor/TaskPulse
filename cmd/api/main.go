@@ -73,6 +73,14 @@ func main() {
 		{
 			users.GET("/me", middleware.AuthMiddleware(), h.GetMe)
 		}
+		clients := api.Group("/clients")
+		{
+			clients.GET("", middleware.AuthMiddleware(), h.GetClients)
+			clients.POST("", middleware.AuthMiddleware(), h.CreateClient)
+			clients.GET("/:id", middleware.AuthMiddleware(), h.GetClient)
+			clients.PUT("/:id", middleware.AuthMiddleware(), h.UpdateClient)
+			clients.DELETE("/:id", middleware.AuthMiddleware(), h.DeleteClient)
+		}
 		tasks := api.Group("/tasks")
 		{
 			tasks.GET("", middleware.AuthMiddleware(), h.GetTasks)

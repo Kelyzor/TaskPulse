@@ -28,7 +28,7 @@ func setupTestDB(t *testing.T) *gorm.DB {
 		t.Fatalf("failed to connect to test db: %v", err)
 	}
 
-	db.AutoMigrate(&models.User{}, &models.Task{})
+	db.AutoMigrate(&models.User{}, &models.Client{}, &models.Task{})
 
 	return db
 }

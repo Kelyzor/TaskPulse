@@ -5,6 +5,7 @@ import "time"
 type Task struct {
 	ID          uint       `json:"id" gorm:"primaryKey"`
 	UserID      uint       `json:"user_id" gorm:"index"`
+	ClientID    *uint      `json:"client_id" gorm:"index"`
 	Title       string     `json:"title"`
 	Description string     `json:"description"`
 	Status      string     `json:"status" gorm:"default:'pending'"`
